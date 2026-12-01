@@ -827,6 +827,10 @@ async function detectBackend(){
   if (location.protocol === 'file:'){
     badge.textContent = 'inference: in-browser (offline)'; return;
   }
+  // no probe on standard static hosts (github.io etc.) -> no spurious 404
+  if (!location.port || location.port === '80' || location.port === '443'){
+    badge.textContent = 'inference: in-browser'; return;
+  }
   try{
     const r = await fetch('/api/health');
     if (r.ok){ BACKEND = true; badge.textContent = 'inference: Python backend (Flask)';
