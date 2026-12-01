@@ -1,0 +1,102 @@
+
+==============================================================================
+       STEP 2 - DATA INSPECTION (LABELS, MISSING VALUES, CLASS BALANCE)       
+==============================================================================
+    Loaded file                    : /home/nitin/Documents/aditya/data/ransomware_pe_features.csv
+    Shape (rows x columns)         : 1200 x 24
+
+--- 1. Labels ----------------------------------------------------------------
+    label  class       count  share
+    -----  ----------  -----  -----
+    0      benign      700    58.3%
+    1      ransomware  500    41.7%
+    Majority class share           : 58.3%
+    Minority class share           : 41.7%
+    Imbalance ratio (maj:min)      : 1.40 : 1
+    Class balance matters: a model can score high accuracy by simply
+            guessing the majority class. The imbalance here is mild, so accuracy
+            alone is still meaningful -- but precision/recall/F1 (Step 5) remain
+            the metrics of record for ransomware detection.
+
+--- 2. Missing values --------------------------------------------------------
+    column           description                                         missing  share of column     
+    ---------------  --------------------------------------------------  -------  --------------------
+    entropy_overall  Shannon entropy of the whole file (bits/byte, 0-8)  10       0.833%              
+    num_imports      Number of imported API functions                    8        0.667%              
+    packed_score     Heuristic packer score in [0, 1]                    5        0.417%              
+    TOTAL            -                                                   23       0.0799% of all cells
+    Rows with >=1 missing value    : 23
+    Target column missing values   : 0
+    Missing cells come from realistic feature-extraction failures.
+                They are NOT dropped row-wise here: dropping would shrink the
+                dataset and could bias it. They are imputed with the TRAINING
+                median inside the model pipeline in Step 3/4, which keeps the
+                test set unseen during fitting (no leakage).
+
+--- 3. Duplicates and data types ---------------------------------------------
+    Fully duplicated rows          : 0
+    Duplicated sample_id values    : 0
+    Duplicated feature vectors     : 0
+    Target dtype                   : int64
+    Non-numeric feature columns    : none (all numeric)
+    Memory usage                   : 245.4 KiB
+
+--- 4. Metadata / leakage risk -----------------------------------------------
+    Cross-tabulation: family (metadata) vs label
+label             0    1
+family                  
+Babuk             0   73
+BlackCat          0   75
+Conti             0   82
+LockBit           0  145
+REvil             0   70
+Ryuk              0   55
+benign_app      363    0
+benign_driver   148    0
+benign_utility  189    0
+    'family' almost encodes the answer (benign_* families are all 0,
+            malware families are all 1). Passing it to the model would be
+            TARGET LEAKAGE. Step 3 therefore drops sample_id / family / label
+            (and the report-only evasion_flag) before fitting; only the 20
+            pre-extracted features reach the model.
+
+--- 5. Descriptive statistics (all 20 features) ------------------------------
+    feature                   count     mean    std       min    median  max     
+    ------------------------  --------  ------  --------  -----  ------  --------
+    file_size_kb              1.2e+03   654     1.12e+03  16.3   323     1.41e+04
+    entropy_overall           1.19e+03  5.84    1.22      2.89   5.48    7.95    
+    num_sections              1.2e+03   5.36    1.34      3      5       9       
+    max_section_entropy       1.2e+03   6.71    0.94      4.16   6.66    7.99    
+    mean_section_entropy      1.2e+03   5.42    1.14      2.96   5.18    7.6     
+    num_imports               1.19e+03  92.7    55.5      4      80      298     
+    num_dlls                  1.2e+03   7.05    3.36      1      7       18      
+    num_crypto_api_calls      1.2e+03   3.08    3.78      0      1       15      
+    num_process_api_calls     1.2e+03   3.18    2.36      0      3       13      
+    num_file_api_calls        1.2e+03   11      6.76      1      9       35      
+    num_registry_api_calls    1.2e+03   4.79    3.48      0      4       20      
+    num_network_api_calls     1.2e+03   2.57    2.03      0      2       11      
+    num_suspicious_strings    1.2e+03   2.39    2.94      0      1       14      
+    num_urls                  1.2e+03   1.38    1.2       0      1       7       
+    num_exported_functions    1.2e+03   4.85    4.35      0      5       19      
+    is_signed                 1.2e+03   0.452   0.498     0      0       1       
+    has_debug_symbols         1.2e+03   0.0933  0.291     0      0       1       
+    packed_score              1.2e+03   0.404   0.298     0.006  0.29    0.984   
+    write_exec_section_ratio  1.2e+03   0.196   0.238     0      0       0.75    
+    timestamp_anomaly         1.2e+03   0.195   0.396     0      0       1       
+
+--- 6. Class-conditional means (do the features separate?) -------------------
+    feature                   benign mean  ransomware mean  std diff  what it measures                                    
+    ------------------------  -----------  ---------------  --------  ----------------------------------------------------
+    entropy_overall           5.011        6.986            +1.62     Shannon entropy of the whole file (bits/byte, 0-8)  
+    num_crypto_api_calls      0.583        6.576            +1.59     Imports from crypto APIs (CryptEncrypt, BCryptEncryp
+    num_suspicious_strings    0.581        4.922            +1.48     Matches for ransom/anti-recovery strings (vssadmin, 
+    packed_score              0.202        0.687            +1.63     Heuristic packer score in [0, 1]                    
+    is_signed                 0.681        0.130            -1.11     1 if the binary carries a valid Authenticode signatu
+    write_exec_section_ratio  0.039        0.416            +1.59     Fraction of sections that are both writable and exec
+    Large 'std diff' values (e.g. entropy, crypto imports, suspicious
+            strings) are the signals a classifier can learn. Overlapping
+            features are the honest reason some samples will be missed.
+
+    Inspection complete: dataset is clean enough to split.
+    >>> Run this code block and take a screenshot of the console
+        output for your report.

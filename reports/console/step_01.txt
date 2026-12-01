@@ -1,0 +1,76 @@
+
+==============================================================================
+                   STEP 1 - DATASET GENERATION AND LOADING                    
+==============================================================================
+
+--- 1. What this dataset is --------------------------------------------------
+    A DOCUMENTED, LABELLED set of pre-extracted static file features.
+            Each row is one file; each column is one safe, statically measurable
+            property (PE header, import table, section entropy, string indicators).
+            No malware is downloaded or executed anywhere in this project.
+            Labels:  1 = ransomware   0 = benign
+    Output file                    : /home/nitin/Documents/aditya/data/ransomware_pe_features.csv
+    Random seed                    : 42
+    Total rows                     : 1200
+    Benign rows (label=0)          : 700
+    Ransomware rows (label=1)      : 500
+    Feature columns                : 20
+    Injected missing cells         : 23
+    Evasive ('quiet') ransomware rows : 35
+
+--- 2. First 10 rows (compact preview) ---------------------------------------
+sample_id         family  label  file_size_kb  entropy_overall  num_crypto_api_calls  num_suspicious_strings  is_signed  packed_score
+ RAN-0479       BlackCat      1         359.1            5.835                     0                       0          1         0.195
+ RAN-0166          Conti      1         290.9            7.643                     7                       6          0         0.769
+ BEN-0102     benign_app      0        2195.4            4.304                     0                       0          1         0.338
+ BEN-0440     benign_app      0         806.0            4.902                     0                       1          1         0.132
+ BEN-0059 benign_utility      0         182.1            5.252                     0                       2          1         0.102
+ RAN-0421       BlackCat      1         154.3            6.624                     4                       6          0         0.975
+ BEN-0324  benign_driver      0        1168.5            5.239                     0                       0          1         0.313
+ RAN-0275          Babuk      1         212.6            6.667                    11                       5          0         0.882
+ BEN-0412  benign_driver      0          33.7            4.751                     0                       0          1         0.091
+ RAN-0156        LockBit      1         306.3            7.023                     7                       8          0         0.734
+    [full table saved to] /home/nitin/Documents/aditya/data/ransomware_pe_features.csv
+
+--- 3. Class balance ---------------------------------------------------------
+    label  class       count  share 
+    -----  ----------  -----  ------
+    0      benign      700    58.3% 
+    1      ransomware  500    41.7% 
+    -      TOTAL       1200   100.0%
+
+--- 4. Data dictionary (documented features) ---------------------------------
+    feature                   description                                                      
+    ------------------------  -----------------------------------------------------------------
+    file_size_kb              Size of the file in KiB                                          
+    entropy_overall           Shannon entropy of the whole file (bits/byte, 0-8)               
+    num_sections              Number of PE sections                                            
+    max_section_entropy       Entropy of the most random section (packing/encryption signal)   
+    mean_section_entropy      Average entropy across all sections                              
+    num_imports               Number of imported API functions                                 
+    num_dlls                  Number of imported DLLs                                          
+    num_crypto_api_calls      Imports from crypto APIs (CryptEncrypt, BCryptEncrypt, ...)      
+    num_process_api_calls     Imports from process/exec APIs (CreateProcess, WinExec, ...)     
+    num_file_api_calls        Imports from file APIs (CreateFileW, WriteFile, ...)             
+    num_registry_api_calls    Imports from registry APIs (RegSetValueExW, ...)                 
+    num_network_api_calls     Imports from network APIs (WinINet, WSAStartup, ...)             
+    num_suspicious_strings    Matches for ransom/anti-recovery strings (vssadmin, bcdedit, ...)
+    num_urls                  Number of embedded URLs                                          
+    num_exported_functions    Number of exported functions                                     
+    is_signed                 1 if the binary carries a valid Authenticode signature           
+    has_debug_symbols         1 if a debug directory / symbols are present                     
+    packed_score              Heuristic packer score in [0, 1]                                 
+    write_exec_section_ratio  Fraction of sections that are both writable and executable       
+    timestamp_anomaly         1 if the PE timestamp is implausible (future/zero/epoch)         
+    [saved] /home/nitin/Documents/aditya/data/data_dictionary.csv
+
+--- 5. Sanity checks ---------------------------------------------------------
+    [PASS] labels are exactly {0, 1} -> [0, 1]
+    [PASS] sample_id values are unique -> no duplicate files
+    [PASS] all feature columns present in config.FEATURES -> True
+    [PASS] missing cells present for Step 2 to find -> 23
+    [PASS] no feature is a copy of the label -> no target leakage
+
+    Next: Step 2 inspects labels, missing values and class balance.
+    >>> Run this code block and take a screenshot of the console
+        output for your report.

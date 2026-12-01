@@ -1,0 +1,82 @@
+
+==============================================================================
+  STEP 4 - MODEL TRAINING (RANDOM FOREST vs LOGISTIC REGRESSION vs BASELINE)  
+==============================================================================
+    Training samples               : 900
+    Test samples                   : 300
+    Features                       : 20
+    Preprocessing                  : SimpleImputer(median) [+ StandardScaler for LR], inside Pipeline
+    Cross-validation               : 5-fold stratified, seed 42
+
+--- 1. What each model is, and what it must beat -----------------------------
+    MAJORITY-CLASS BASELINE (conceptual comparison):
+              The simplest possible "model": it ignores every feature and
+              always outputs the most frequent training label (benign).
+              Expected accuracy  = share of the majority class (about 58%).
+              Ransomware recall   = 0 -- it never flags a single ransomware.
+              Ransomware F1       = 0.
+    
+            A trained model is only useful if it beats that baseline on the
+            minority class (recall/F1 for ransomware), not merely on accuracy.
+            This is why Step 5 reports precision, recall and F1 per class.
+
+--- 2. Training + cross-validation on the training split ---------------------
+
+    --- random_forest -----------------------------------------------
+    train accuracy                 : 1.0000
+    test accuracy                  : 0.9600
+    5-fold CV accuracy (mean +/- std) : 0.9333 +/- 0.0136
+    5-fold CV ransomware recall    : 0.9307 +/- 0.0177
+    5-fold CV ransomware F1        : 0.9209 +/- 0.0160
+    train-test gap (overfit indicator) : +0.0400
+
+    --- logistic_regression -----------------------------------------
+    train accuracy                 : 0.9356
+    test accuracy                  : 0.9600
+    5-fold CV accuracy (mean +/- std) : 0.9356 +/- 0.0125
+    5-fold CV ransomware recall    : 0.9307 +/- 0.0177
+    5-fold CV ransomware F1        : 0.9233 +/- 0.0147
+    train-test gap (overfit indicator) : -0.0244
+
+    --- majority_baseline -------------------------------------------
+    train accuracy                 : 0.5833
+    test accuracy                  : 0.5833
+    5-fold CV accuracy (mean +/- std) : 0.5833 +/- 0.0000
+    5-fold CV ransomware recall    : 0.0000 +/- 0.0000
+    5-fold CV ransomware F1        : 0.0000 +/- 0.0000
+    train-test gap (overfit indicator) : +0.0000
+
+--- 3. Baseline vs trained models (test accuracy) ----------------------------
+    model                train acc  test acc  CV acc  CV F1 (ransomware)
+    -------------------  ---------  --------  ------  ------------------
+    random_forest        1.0000     0.9600    0.9333  0.9209            
+    logistic_regression  0.9356     0.9600    0.9356  0.9233            
+    majority_baseline    0.5833     0.5833    0.5833  0.0000            
+
+    random_forest gain over majority baseline : +0.3767 accuracy
+    logistic_regression gain over majority baseline : +0.3767 accuracy
+    The majority baseline has zero recall for ransomware by
+            construction, so any positive ransomware F1 from the trained
+            models is a real improvement -- even at equal accuracy.
+
+--- 4. Feature importance (Random Forest, top 8) -----------------------------
+    rank  feature                   importance  share
+    ----  ------------------------  ----------  -----
+    1     write_exec_section_ratio  0.1543      15.4%
+    2     num_crypto_api_calls      0.1430      14.3%
+    3     entropy_overall           0.1354      13.5%
+    4     max_section_entropy       0.1166      11.7%
+    5     packed_score              0.0925      9.3% 
+    6     num_exported_functions    0.0712      7.1% 
+    7     mean_section_entropy      0.0589      5.9% 
+    8     num_file_api_calls        0.0456      4.6% 
+    [figure] /home/nitin/Documents/aditya/reports/figures/feature_importance.png
+
+--- 5. Save trained models ---------------------------------------------------
+    random_forest ->               : /home/nitin/Documents/aditya/models/random_forest.joblib
+    logistic_regression ->         : /home/nitin/Documents/aditya/models/logistic_regression.joblib
+    majority_baseline ->           : /home/nitin/Documents/aditya/models/majority_baseline.joblib
+
+    Models trained and saved. Next: Step 5 evaluates them on the test set.
+    >>> Run this code block and take a screenshot of the console
+        output for your report.

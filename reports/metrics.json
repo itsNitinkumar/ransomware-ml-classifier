@@ -1,0 +1,99 @@
+{
+  "test_samples": 300,
+  "seed": 42,
+  "default_threshold": 0.5,
+  "chosen_thresholds": {
+    "best_f1": 0.55,
+    "recall_oriented": 0.05,
+    "selection_data": "5-fold out-of-fold predictions on the TRAINING split"
+  },
+  "models": {
+    "random_forest": {
+      "threshold": 0.5,
+      "accuracy": 0.96,
+      "precision": 0.9747899159663865,
+      "recall": 0.928,
+      "f1": 0.9508196721311475,
+      "confusion_matrix": [
+        [
+          172,
+          3
+        ],
+        [
+          9,
+          116
+        ]
+      ]
+    },
+    "logistic_regression": {
+      "threshold": 0.5,
+      "accuracy": 0.96,
+      "precision": 0.9747899159663865,
+      "recall": 0.928,
+      "f1": 0.9508196721311475,
+      "confusion_matrix": [
+        [
+          172,
+          3
+        ],
+        [
+          9,
+          116
+        ]
+      ]
+    },
+    "majority_baseline": {
+      "accuracy": 0.5833333333333334,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          175,
+          0
+        ],
+        [
+          125,
+          0
+        ]
+      ]
+    }
+  },
+  "random_forest_report": {
+    "benign": {
+      "precision": 0.9502762430939227,
+      "recall": 0.9828571428571429,
+      "f1-score": 0.9662921348314607,
+      "support": 175.0
+    },
+    "ransomware": {
+      "precision": 0.9747899159663865,
+      "recall": 0.928,
+      "f1-score": 0.9508196721311475,
+      "support": 125.0
+    },
+    "accuracy": 0.96,
+    "macro avg": {
+      "precision": 0.9625330795301545,
+      "recall": 0.9554285714285715,
+      "f1-score": 0.958555903481304,
+      "support": 300.0
+    },
+    "weighted avg": {
+      "precision": 0.9604902734574493,
+      "recall": 0.96,
+      "f1-score": 0.9598452753729968,
+      "support": 300.0
+    }
+  },
+  "roc_auc": {
+    "random_forest": 0.9648,
+    "logistic_regression": 0.9541942857142857
+  },
+  "error_autopsy": {
+    "false_positives": 3,
+    "false_negatives": 9,
+    "fp_with_swapped_profile": 3,
+    "fn_with_swapped_profile": 9
+  }
+}

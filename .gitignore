@@ -1,0 +1,15 @@
+# virtualenv (470 MB — never commit)
+.venv/
+
+# python bytecode
+__pycache__/
+*.py[cod]
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+
+# temporary
+*.log
+*.tmp

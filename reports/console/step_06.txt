@@ -1,0 +1,99 @@
+
+==============================================================================
+                  STEP 6 - SINGLE RANSOMWARE SAMPLE ANALYSIS                  
+==============================================================================
+
+--- 1. Sample under analysis -------------------------------------------------
+    Sample name                    : sample_ransomware_01 (LockBit-style, illustrative)
+    Suspected family               : LockBit 3.0 / Black
+    Feature source                 : static extractor (PE header, imports, entropy, strings)
+    Malware executed?              : NO -- static features only, fully safe workflow
+    This vector is an ILLUSTRATIVE LockBit-style example stored in
+            config.py, not a live hash. To analyse your own sample, replace
+            the numbers in SINGLE_SAMPLE['features'] with the values your
+            extractor produces for that file.
+
+--- 2. Feature vector (re-ordered to match training columns) -----------------
+    Columns expected               : 20
+    Columns supplied               : 20
+    Column order verified          : yes -- identical to training data
+    Missing / NaN values           : 0
+
+    feature                   value  what it measures                                                 
+    ------------------------  -----  -----------------------------------------------------------------
+    file_size_kb              268.4  Size of the file in KiB                                          
+    entropy_overall           7.61   Shannon entropy of the whole file (bits/byte, 0-8)               
+    num_sections              5      Number of PE sections                                            
+    max_section_entropy       7.94   Entropy of the most random section (packing/encryption signal)   
+    mean_section_entropy      7.12   Average entropy across all sections                              
+    num_imports               43     Number of imported API functions                                 
+    num_dlls                  4      Number of imported DLLs                                          
+    num_crypto_api_calls      9      Imports from crypto APIs (CryptEncrypt, BCryptEncrypt, ...)      
+    num_process_api_calls     6      Imports from process/exec APIs (CreateProcess, WinExec, ...)     
+    num_file_api_calls        24     Imports from file APIs (CreateFileW, WriteFile, ...)             
+    num_registry_api_calls    11     Imports from registry APIs (RegSetValueExW, ...)                 
+    num_network_api_calls     2      Imports from network APIs (WinINet, WSAStartup, ...)             
+    num_suspicious_strings    7      Matches for ransom/anti-recovery strings (vssadmin, bcdedit, ...)
+    num_urls                  1      Number of embedded URLs                                          
+    num_exported_functions    0      Number of exported functions                                     
+    is_signed                 0      1 if the binary carries a valid Authenticode signature           
+    has_debug_symbols         0      1 if a debug directory / symbols are present                     
+    packed_score              0.87   Heuristic packer score in [0, 1]                                 
+    write_exec_section_ratio  0.6    Fraction of sections that are both writable and executable       
+    timestamp_anomaly         1      1 if the PE timestamp is implausible (future/zero/epoch)         
+
+--- 3. Prediction (Random Forest, primary model) -----------------------------
+
+    ============================================================
+    PREDICTION : RANSOMWARE
+    P(ransomware) = 0.8933   P(benign) = 0.1067
+    Threshold     = 0.50   ->  FLAG AS MALICIOUS
+    ============================================================
+    Model decision                 : ransomware
+    Margin over threshold          : +0.3933
+
+--- 4. All three models side by side -----------------------------------------
+    model                P(ransomware)  P(benign)  verdict @ 0.50
+    -------------------  -------------  ---------  --------------
+    random_forest        0.8933         0.1067     ransomware    
+    logistic_regression  0.9846         0.0154     ransomware    
+    majority_baseline    0.0000         1.0000     benign        
+    The majority baseline reports P(benign) = 1.0000 for EVERY input,
+            including this ransomware sample. That is exactly the failure mode
+            the trained models exist to fix -- and why the baseline is only a
+            yardstick, not a detector.
+
+--- 5. What drove the decision (top signals vs training reference) -----------
+    feature                   sample  benign mean  ransomware mean  signal   closer to      
+    ------------------------  ------  -----------  ---------------  -------  ---------------
+    write_exec_section_ratio  0.6     0.05         0.42             +0.3591  ransomware-like
+    num_crypto_api_calls      9       0.66         6.52             +0.3173  ransomware-like
+    entropy_overall           7.61    5.04         6.97             +0.2856  ransomware-like
+    max_section_entropy       7.94    6.11         7.57             +0.2266  ransomware-like
+    packed_score              0.87    0.21         0.69             +0.2040  ransomware-like
+    mean_section_entropy      7.12    4.70         6.44             +0.1270  ransomware-like
+    'signal' = RF feature importance x (sample - benign mean) / std.
+            It is an interpretable heuristic, not a formal attribution method
+            (SHAP would be the rigorous upgrade). The remaining
+            14 features contributed less.
+
+--- 6. Interpretation --------------------------------------------------------
+    The sample scores P(ransomware) = 0.8933, above
+            the 0.50 operating threshold, so the detector
+            FLAGGED it. Consistent probability from Logistic Regression
+            (0.9846) indicates the signal is not an artefact of one model.
+    
+            A probability is NOT proof of malice. It says: 'files with this
+            feature profile were labelled ransomware in 900 training
+            samples this often.' Confirmation still requires a sandbox run,
+            YARA rule match or manual triage.
+    
+            If the sample had been missed, the first things to check would be
+            the evasion subset described in Step 1 (quiet packers) -- that is
+            precisely the false-negative case discussed in Step 7.
+
+    [saved] /home/nitin/Documents/aditya/reports/single_sample_result.json
+
+    Single-sample analysis complete.
+    >>> Run this code block and take a screenshot of the console
+        output for your report.

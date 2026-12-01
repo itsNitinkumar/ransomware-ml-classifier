@@ -1,0 +1,47 @@
+
+==============================================================================
+           STEP 3 - REPRODUCIBLE TRAIN/TEST SPLIT (NO DATA LEAKAGE)           
+==============================================================================
+    Source dataset                 : /home/nitin/Documents/aditya/data/ransomware_pe_features.csv
+    Source sha256                  : 376ca8bf303f95e4c26cc105a6c29926...
+    Rows before split              : 1200
+
+--- 1. Drop metadata columns before any fitting ------------------------------
+    Dropped (kept out of the model) : sample_id, family, label, evasion_flag
+    Remaining feature columns      : 20
+    [OK] Column order matches config.FEATURES exactly.
+
+--- 2. Stratified, seeded split (split BEFORE preprocessing) -----------------
+    test_size                      : 25%
+    random_state                   : 42
+    Training rows                  : 900
+    Test rows                      : 300
+
+    split  benign  ransomware  total  ransomware share
+    -----  ------  ----------  -----  ----------------
+    train  525     375         900    41.7%           
+    test   175     125         300    41.7%           
+    full   700     500         1200   41.7%           
+
+--- 3. Leakage checks (all must pass) ----------------------------------------
+    [PASS] no sample_id appears in both splits
+    [PASS] every sample_id landed in exactly one split
+    [PASS] no duplicated feature vector crosses the split
+    [PASS] no duplicated rows inside train
+    [PASS] no duplicated rows inside test
+    [PASS] target column is not among the features
+    [PASS] metadata columns are not among the features
+    [PASS] class balance preserved (|share diff| < 1 pp)
+    Imputation (median) and scaling (StandardScaler) are NOT applied
+            here on purpose: they are steps inside each model's Pipeline in
+            Step 4, fitted on the training split only. Doing them before the
+            split would let test statistics leak into training.
+
+--- 4. Persist splits for the next steps -------------------------------------
+    Training CSV                   : /home/nitin/Documents/aditya/data/train.csv
+    Test CSV                       : /home/nitin/Documents/aditya/data/test.csv
+    Split metadata                 : /home/nitin/Documents/aditya/data/split_metadata.json
+
+    Leakage checks: ALL PASSED
+    >>> Run this code block and take a screenshot of the console
+        output for your report.

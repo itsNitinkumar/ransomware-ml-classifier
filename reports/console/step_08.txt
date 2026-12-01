@@ -1,0 +1,69 @@
+
+==============================================================================
+                STEP 8 - LIVE DEMO: PROOF THE MODEL IS WORKING                
+==============================================================================
+
+--- 1. Load the trained model from disk --------------------------------------
+    Model file                     : random_forest.joblib  (3.43 MiB)
+    Algorithm                      : RandomForestClassifier
+    Trees fitted                   : 300
+    Classes                        : 0 = benign, 1 = ransomware
+    Input features                 : 20
+    Trained (UTC)                  : 2026-11-15T06:42:29+00:00
+    [PASS] model file loaded from disk and ready to predict
+    [PASS] trained forest really contains fitted trees
+
+--- 2. Live metrics on 300 UNSEEN test files (computed now) ------------------
+    model                accuracy  precision  recall  F1    
+    -------------------  --------  ---------  ------  ------
+    random_forest        0.9600    0.9748     0.9280  0.9508
+    logistic_regression  0.9600    0.9748     0.9280  0.9508
+    majority_baseline    0.5833    0.0000     0.0000  0.0000
+    [PASS] beats the majority-class baseline (+0.3767 accuracy)
+    [PASS] ransomware recall = 0.9280 (baseline: 0.0000)
+    [PASS] test accuracy = 0.9600 on unseen data
+
+--- 3. Do the probabilities actually separate the classes? -------------------
+    group                     mean P(ransom)  extreme  wrongly classified
+    ------------------------  --------------  -------  ------------------
+    benign files (n=175)      0.0878          0.9267   3 of 175          
+    ransomware files (n=125)  0.8428          0.0267   9 of 125          
+    Separation gap                 : 0.7550
+    [PASS] ransomware sits 0.7550 above benign on average (needs > 0.50)
+    Extremes are honest: the 3 benign files above
+            0.50 are the FALSE POSITIVES and the 9 ransomware
+            files below 0.50 are the FALSE NEGATIVES of the confusion matrix (3 FP / 9 FN).
+
+--- 4. Single ransomware sample (the Step 6 deliverable) ---------------------
+    Sample                         : sample_ransomware_01 (LockBit-style, illustrative)
+    Prediction                     : RANSOMWARE
+    P(ransomware)                  : 0.8933
+    Threshold                      : 0.50 -> FLAG AS MALICIOUS
+    [PASS] sample flagged as ransomware (P = 0.8933)
+
+--- 5. Sensitivity: does it react to what the features say? ------------------
+    input                               P(ransomware)  verdict @ 0.50
+    ----------------------------------  -------------  --------------
+    ransomware sample, original         0.8933         RANSOMWARE    
+    ... after making it look benign     0.0600         benign        
+    benign test file, original          0.2600         benign        
+    ... after making it look malicious  0.6800         RANSOMWARE    
+    [PASS] probability DROPS 0.8333 when the sample is cleaned
+    [PASS] probability RISES +0.4200 when a benign file is weaponised
+
+    ======================================================================
+    VERDICT: 9/9 CHECKS PASSED -> MODEL IS WORKING
+    ======================================================================
+    [PASS] model file loaded from disk and ready to predict
+    [PASS] trained forest really contains fitted trees
+    [PASS] beats the majority-class baseline (+0.3767 accuracy)
+    [PASS] ransomware recall = 0.9280 (baseline: 0.0000)
+    [PASS] test accuracy = 0.9600 on unseen data
+    [PASS] ransomware sits 0.7550 above benign on average (needs > 0.50)
+    [PASS] sample flagged as ransomware (P = 0.8933)
+    [PASS] probability DROPS 0.8333 when the sample is cleaned
+    [PASS] probability RISES +0.4200 when a benign file is weaponised
+
+    Everything above was computed live from the saved model file.
+    >>> Run this code block and take a screenshot of the console
+        output for your report.

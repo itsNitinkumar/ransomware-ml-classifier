@@ -1,0 +1,115 @@
+
+==============================================================================
+         STEP 5 - EVALUATION: CONFUSION MATRIX, PRECISION, RECALL, F1         
+==============================================================================
+    Test samples                   : 300
+    Operating threshold            : 0.5
+
+--- 1. Confusion matrix -- Random Forest on the test set ---------------------
+
+    benign (0)            predicted benign        predicted ransomware
+    ------------------------------------------------------------------
+    actual benign         TN = 172                FP = 3
+    actual ransomware     FN = 9                  TP = 116
+
+    True positives (ransomware caught) : 116
+    False negatives (ransomware MISSED) : 9
+    False positives (benign flagged) : 3
+    True negatives (benign accepted) : 172
+    For ransomware the expensive error is FN (a missed infection that
+            keeps encrypting), while FP means a harmless file was quarantined.
+            Both are reported; neither is hidden behind accuracy.
+    [figure] /home/nitin/Documents/aditya/reports/figures/confusion_matrix_rf.png
+
+--- 2. Error autopsy -- what are the rows we got wrong? ----------------------
+    sample_id  family          true label  error type              swapped profile?
+    ---------  --------------  ----------  ----------------------  ----------------
+    BEN-0056   benign_utility  benign      FP (benign flagged)     yes             
+    RAN-0131   Conti           ransomware  FN (ransomware missed)  yes             
+    RAN-0479   BlackCat        ransomware  FN (ransomware missed)  yes             
+    RAN-0053   LockBit         ransomware  FN (ransomware missed)  yes             
+    RAN-0423   LockBit         ransomware  FN (ransomware missed)  yes             
+    BEN-0657   benign_utility  benign      FP (benign flagged)     yes             
+    RAN-0481   Conti           ransomware  FN (ransomware missed)  yes             
+    BEN-0082   benign_app      benign      FP (benign flagged)     yes             
+    RAN-0403   LockBit         ransomware  FN (ransomware missed)  yes             
+    RAN-0343   LockBit         ransomware  FN (ransomware missed)  yes             
+    RAN-0092   LockBit         ransomware  FN (ransomware missed)  yes             
+    RAN-0176   Ryuk            ransomware  FN (ransomware missed)  yes             
+    'swapped profile?' refers to the evasion_flag set in Step 1: rows
+            whose static profile was deliberately given to the OTHER class
+            (quiet ransomware, loud benign). The flag is report-only metadata
+            and was dropped before training, so this attribution is an honest
+            post-hoc diagnosis, not something the model could have used.
+    False positives that were 'loud benign' rows : 3 of 3
+    False negatives that were 'quiet ransomware' rows : 9 of 9
+
+--- 3. Precision / Recall / F1 per model (test set, threshold = 0.50) --------
+    model                accuracy  precision  recall  F1    
+    -------------------  --------  ---------  ------  ------
+    random_forest        0.9600    0.9748     0.9280  0.9508
+    logistic_regression  0.9600    0.9748     0.9280  0.9508
+    majority_baseline    0.5833    0.0000     0.0000  0.0000
+    Majority baseline: precision/recall/F1 for ransomware are 0.0000
+            because it never predicts ransomware -- it only accumulates true
+            negatives and false negatives. A trained model must clear that bar.
+
+--- 4. Detailed classification report -- Random Forest -----------------------
+              precision    recall  f1-score   support
+
+      benign     0.9503    0.9829    0.9663       175
+  ransomware     0.9748    0.9280    0.9508       125
+
+    accuracy                         0.9600       300
+   macro avg     0.9625    0.9554    0.9586       300
+weighted avg     0.9605    0.9600    0.9598       300
+
+
+--- 5. Threshold sweep (chosen on cross-validated TRAIN predictions) ---------
+    threshold  precision  recall  F1    
+    ---------  ---------  ------  ------
+    0.05       0.5450     0.9680  0.6974
+    0.10       0.6902     0.9387  0.7955
+    0.15       0.7923     0.9360  0.8582
+    0.20       0.8685     0.9333  0.8997
+    0.25       0.9018     0.9307  0.9160
+    0.30       0.9041     0.9307  0.9172
+    0.35       0.9089     0.9307  0.9196
+    0.40       0.9112     0.9307  0.9208
+    0.45       0.9112     0.9307  0.9208
+    0.50       0.9112     0.9307  0.9208
+    0.55       0.9160     0.9307  0.9233
+    0.60       0.9160     0.9307  0.9233
+    0.65       0.9160     0.9307  0.9233
+    0.70       0.9160     0.9307  0.9233
+    0.75       0.9151     0.9200  0.9176
+    0.80       0.9109     0.8720  0.8910
+    0.85       0.9116     0.7973  0.8506
+    0.90       0.9073     0.6267  0.7413
+    0.95       0.8947     0.2720  0.4172
+    Threshold maximising F1 (train CV) : 0.55
+    Recall-oriented threshold (max achievable recall) : 0.05
+    Max CV recall achievable at any threshold : 0.9680
+    Reported operating threshold   : 0.50
+    The threshold is tuned on out-of-fold TRAINING predictions only,
+            then frozen and applied to the test set. Tuning it on the test set
+            would be leakage. The default 0.50 stays the primary operating
+            point; the alternatives below are what a SOC would weigh.
+
+    strategy               threshold  precision  recall  F1      errors     
+    ---------------------  ---------  ---------  ------  ------  -----------
+    default                0.50       0.9748     0.9280  0.9508  FP=3, FN=9 
+    best F1                0.55       0.9748     0.9280  0.9508  FP=3, FN=9 
+    max achievable recall  0.05       0.5591     0.9840  0.7130  FP=97, FN=2
+
+--- 6. ROC and Precision-Recall curves (test set) ----------------------------
+    [figure] /home/nitin/Documents/aditya/reports/figures/roc_pr_curves.png
+    [figure] /home/nitin/Documents/aditya/reports/figures/model_comparison.png
+
+--- 7. Persist metrics for the report ----------------------------------------
+
+    [saved] /home/nitin/Documents/aditya/reports/metrics.json
+
+    False positives: 3 benign files flagged | False negatives: 9 ransomware files missed
+    >>> Run this code block and take a screenshot of the console
+        output for your report (also save the 4 PNG figures).

@@ -1,0 +1,38 @@
+{
+  "sample_name": "sample_ransomware_01 (LockBit-style, illustrative)",
+  "family_guess": "LockBit 3.0 / Black",
+  "features": {
+    "file_size_kb": 268.4,
+    "entropy_overall": 7.61,
+    "num_sections": 5,
+    "max_section_entropy": 7.94,
+    "mean_section_entropy": 7.12,
+    "num_imports": 43,
+    "num_dlls": 4,
+    "num_crypto_api_calls": 9,
+    "num_process_api_calls": 6,
+    "num_file_api_calls": 24,
+    "num_registry_api_calls": 11,
+    "num_network_api_calls": 2,
+    "num_suspicious_strings": 7,
+    "num_urls": 1,
+    "num_exported_functions": 0,
+    "is_signed": 0,
+    "has_debug_symbols": 0,
+    "packed_score": 0.87,
+    "write_exec_section_ratio": 0.6,
+    "timestamp_anomaly": 1
+  },
+  "random_forest": {
+    "probability": 0.8933333333333333,
+    "prediction": "ransomware"
+  },
+  "logistic_regression": {
+    "probability": 0.9845609354371933
+  },
+  "majority_baseline": {
+    "probability": 0.0
+  },
+  "threshold": 0.5,
+  "flagged": true
+}
